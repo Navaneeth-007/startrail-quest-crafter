@@ -3,12 +3,14 @@ import os
 from collections import deque
 from dataclasses import asdict
 from threading import Lock
+from random import Random
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .generator import InvalidQuest, QuestGenerator
 from .narrator import narrate
+from .worlds import WORLDS
 
 
 def serialize(quest):
@@ -36,6 +38,12 @@ def create_app():
     @app.errorhandler(RequestEntityTooLarge)
     def payload_too_large(_):
         return jsonify(error="Request body must be 4 KiB or smaller."), 413
+
+    @app.get("/")
+    def studio():
+        # Opening the editor should never count as a generation.
+        example = QuestGenerator(Random(0)).create("adventure", 3)
+        return render_template("index.html", themes=list(WORLDS), example=serialize(example))
 
     @app.post("/generate-quest")
     def generate():

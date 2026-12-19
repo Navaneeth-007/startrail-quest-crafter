@@ -1,0 +1,108 @@
+{% from "icons.html" import icon, symbols %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quest Crafter · StarTrail Studio</title>
+  <link rel="icon" href="/static/star.svg">
+  <link rel="stylesheet" href="/static/studio.css">
+  <script defer src="/static/studio.js"></script>
+</head>
+<body>
+  {{ symbols() }}
+  <header><div class="wrap bar">
+    <div class="brand"><img src="/static/star.svg" width="37" height="37" alt="">StarTrail <span>Studio</span></div>
+    <nav>
+      <button id="library">{{ icon('save') }} Saved<span class="wide">quests</span> <b id="count">0</b></button>
+      <button id="explore">{{ icon('code') }} API<span class="wide">explorer</span></button>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Quest <em>Crafter</em></h1>
+      <p>Choose a theme and difficulty to forge a new quest.</p>
+    </section>
+    <div class="workspace">
+      <form class="panel" id="settings">
+        <div class="bar">
+          <h2>{{ icon('settings') }}Quest settings</h2>
+          <button type="button" id="random">{{ icon('dice') }}Randomize</button>
+        </div>
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="tiles">
+          {% for theme in themes %}
+            <label>
+              <input type="radio" name="theme" value="{{ theme }}" {% if loop.first %}checked{% endif %} required>
+              <span class="tile"><img src="/static/art/{{ theme }}.webp" alt=""><span>{{ theme|capitalize }}</span>{{ icon('check') }}</span>
+            </label>
+          {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Difficulty <output id="level">Moderate</output></legend>
+          <div class="levels">
+          {% for n in range(1,6) %}
+            <label><input type="radio" name="difficulty" value="{{ n }}" {% if n == 3 %}checked{% endif %} required><span>{{ n }}</span></label>
+          {% endfor %}
+          </div>
+        </fieldset>
+        <button class="primary" id="generate">{{ icon('spark') }}<span>Generate quest</span></button>
+        <p id="error" role="alert" hidden></p>
+      </form>
+      <article class="panel" id="preview" tabindex="-1" data-example='{{ example|tojson }}'>
+        <div class="bar">
+          <h2>{{ icon('scroll') }}Quest preview</h2>
+          <div class="actions">
+          {% for id, name in [('copy','Copy quest'), ('download','Download JSON'), ('save','Save quest')] %}
+            <button id="{{ id }}" title="{{ name }}" aria-label="{{ name }}">{{ icon(id) }}</button>
+          {% endfor %}
+          </div>
+        </div>
+        <div id="brief" aria-live="polite" aria-atomic="true">
+          <div class="meta">
+            <span id="theme"></span><span>{{ icon('shield') }}<span id="difficulty"></span></span>
+            <small id="source"></small>
+          </div>
+          <h3 id="title"></h3>
+          <p id="story"></p>
+          <h4>Objectives</h4>
+          <ol id="steps"></ol>
+          <div class="rewards">
+            <span>{{ icon('reward') }}<span id="reward"></span></span>
+            <span>{{ icon('gem') }}<span id="xp"></span></span>
+            <span>{{ icon('pin') }}<span id="place"></span></span>
+          </div>
+        </div>
+      </article>
+    </div>
+    <section class="recent">
+      <div class="bar"><h2>{{ icon('time') }}Recent quests</h2><span>Last 5 generated</span></div>
+      <div id="history" class="list"></div>
+    </section>
+  </main>
+  <dialog id="saved" aria-labelledby="saved-title">
+    <div class="bar"><h2 id="saved-title">{{ icon('save') }}Saved quests</h2><button aria-label="Close" data-close>{{ icon('close') }}</button></div>
+    <p>Saved in this browser. Open a quest and select the bookmark again to remove it.</p>
+    <div class="list" id="bookmarks"></div>
+  </dialog>
+  <dialog id="api" aria-labelledby="api-title">
+    <div class="bar"><h2 id="api-title">{{ icon('code') }}API explorer</h2><button aria-label="Close" data-close>{{ icon('close') }}</button></div>
+    <p>Run a live request. Successful POSTs add a quest to recent history.</p>
+    <label for="preset">Example request</label>
+    <select id="preset">
+      <option>Adventure · level 3</option><option>Mystery · level 2</option>
+      <option>Unknown theme · level 6</option><option>Empty fields</option><option>Last five quests</option>
+    </select>
+    <form id="request">
+      <label id="endpoint" for="payload"></label>
+      <textarea id="payload" rows="3" spellcheck="false"></textarea>
+      <button class="primary">Send request</button>
+    </form>
+    <h4 id="status" role="status"></h4>
+    <pre id="response" tabindex="0" hidden></pre>
+  </dialog>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>
