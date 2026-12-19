@@ -1,4 +1,5 @@
 """Small HTTP boundary. State belongs to one application instance."""
+import os
 from collections import deque
 from dataclasses import asdict
 from threading import Lock
@@ -7,6 +8,7 @@ from flask import Flask, jsonify, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from .generator import InvalidQuest, QuestGenerator
+from .narrator import narrate
 
 
 def serialize(quest):
@@ -16,6 +18,7 @@ def serialize(quest):
 def create_app():
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 4096
+    app.config["OLLAMA_MODEL"] = os.getenv("OLLAMA_MODEL", "").strip()
     generator = QuestGenerator()
     recent = deque(maxlen=5)
     history_lock = Lock()
@@ -46,6 +49,7 @@ def create_app():
             quest = generator.create(body.get("theme"), body.get("difficulty"))
         except InvalidQuest as exc:
             return jsonify(error=str(exc), fields=exc.errors), 400
+        quest = narrate(quest, app.config["OLLAMA_MODEL"])
         with history_lock:
             recent.appendleft(quest)
         return jsonify(serialize(quest))

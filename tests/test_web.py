@@ -8,6 +8,7 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app()
         self.app.testing = True
+        self.app.config["OLLAMA_MODEL"] = ""
         self.client = self.app.test_client()
 
     def post(self, theme="mystery", difficulty=2):
