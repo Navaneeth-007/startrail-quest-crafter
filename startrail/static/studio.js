@@ -2,8 +2,8 @@
 
 const byId = id => document.getElementById(id);
 const settings = byId('settings');
-const example = JSON.parse(byId('preview').dataset.example);
-const levels = ['Easy', 'Light', 'Moderate', 'Hard', 'Legendary'];
+const example = {...JSON.parse(byId('preview').dataset.example), source: 'example'};
+const levels = ['Beginner', 'Easy', 'Moderate', 'Hard', 'Legendary'];
 const storageKey = 'startrail.quests.v1';
 let active;
 let toastTimer;
@@ -45,7 +45,7 @@ function showQuest(quest, reveal = true) {
   byId('theme').className = quest.theme;
   byId('difficulty').textContent = 'Level ' + quest.difficulty;
   byId('source').textContent = quest.source === 'ollama' ? 'Local AI' :
-    quest.quest === example.quest ? 'Example' : 'Procedural';
+    quest.source === 'example' ? 'Example' : 'Procedural';
   byId('steps').replaceChildren(...quest.objectives.map(step => {
     const li = document.createElement('li');
     li.textContent = step;
@@ -55,10 +55,10 @@ function showQuest(quest, reveal = true) {
   byId('xp').textContent = (quest.difficulty * 150) + ' XP';
   byId('place').textContent = quest.location;
   updateSaveButton();
+  settings.elements.theme.value = quest.theme;
+  settings.elements.difficulty.value = String(quest.difficulty);
+  updateLevel();
   if (reveal) {
-    settings.elements.theme.value = quest.theme;
-    settings.elements.difficulty.value = String(quest.difficulty);
-    updateLevel();
     byId('preview').focus({preventScroll: true});
     byId('preview').scrollIntoView({block: 'nearest'});
   }
@@ -169,14 +169,14 @@ byId('library').onclick = () => {
 };
 byId('copy').onclick = async () => {
   try {
-    await navigator.clipboard.writeText(active.title + '\n' + active.quest + '\nReward: ' + active.reward);
+    await navigator.clipboard.writeText(active.title + '\n' + active.quest + '\nReward: ' + active.reward + ' · ' + byId('xp').textContent);
     notify('Quest copied');
   } catch {
     notify('Clipboard unavailable. Select the text or download JSON.');
   }
 };
 byId('download').onclick = () => {
-  const file = new Blob([JSON.stringify(active, null, 2)], {type: 'application/json'});
+  const file = new Blob([JSON.stringify({...active, xp: active.difficulty * 150}, null, 2)], {type: 'application/json'});
   const link = document.createElement('a');
   link.href = URL.createObjectURL(file);
   link.download = active.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
@@ -232,6 +232,4 @@ byId('request').onsubmit = async event => {
 };
 
 showQuest(example, false);
-refreshHistory().then(history => {
-  if (history?.length && active === example) showQuest(history[0], false);
-});
+refreshHistory();

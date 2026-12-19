@@ -2,8 +2,8 @@
 import os
 from collections import deque
 from dataclasses import asdict
-from threading import Lock
 from random import Random
+from threading import Lock
 
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge

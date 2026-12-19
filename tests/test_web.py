@@ -63,7 +63,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get("/last-quests").json, [])
         generated = [self.post().json for _ in range(7)]
         self.post("unknown", 6)
-        last = generated[:-6:-1]
+        last = list(reversed(generated[-5:]))
         self.assertEqual(self.client.get("/last-quests").json, [q["quest"] for q in last])
         self.assertEqual(self.client.get("/last-quests?details=1").json, last)
         self.assertEqual(create_app().test_client().get("/last-quests").json, [])
